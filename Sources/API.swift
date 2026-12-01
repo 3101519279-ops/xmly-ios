@@ -114,7 +114,8 @@ final class API {
         let keywords = items.map { jstr($0["keyword"]) }
 
         if ids.isEmpty {
-            return categoryAlbums(0).filter { $0.title.localizedCaseInsensitiveContains(kw) }
+            let pool = await categoryAlbums(0)
+            return pool.filter { $0.title.localizedCaseInsensitiveContains(kw) }
         }
 
         var results: [Album] = []
