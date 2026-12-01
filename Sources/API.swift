@@ -108,8 +108,8 @@ final class API {
         let encoded = kw.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? kw
         let url = "https://search.ximalaya.com/suggest?kw=\(encoded)&scope=all&size=20"
         guard let obj = await requestJSON(url, referer: "https://www.ximalaya.com/search/\(encoded)") else { return [] }
-        var items = jdarr(jd(obj)["albumResultList"])
-        if items.isEmpty, let d = jd(jd(obj)["data"]) { items = jdarr(d["albumResultList"]) }
+        var items = jdarr(jd(obj)?["albumResultList"])
+        if items.isEmpty, let d = jd(jd(obj)?["data"]) { items = jdarr(d["albumResultList"]) }
         let ids = items.map { jint($0["id"]) }.filter { $0 > 0 }
         let keywords = items.map { jstr($0["keyword"]) }
 
@@ -132,7 +132,8 @@ final class API {
             for await a in group { if let a { results.append(a) } }
         }
         // 结果按原始顺序排一下
-        let order = Dictionary(ids.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+        var order: [Int: Int] = [:]
+        for (i, id) in ids.enumerated() where order[id] == nil { order[id] = i }
         return results.sorted { (order[$0.id] ?? 99) < (order[$1.id] ?? 99) }
     }
 
